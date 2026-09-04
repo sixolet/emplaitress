@@ -172,6 +172,16 @@ Emplaitress {
 					};
 				};
 			}, "emplaitress/stop_all");
+			// release one voice's held notes: gate off, so release tails
+			// still ring out. used when an nb selector drops this voice.
+			OSCFunc.new({|msg, time, addr, recvPort|
+				var voice = msg[1].asInteger;
+				notes[voice].copy.keysValuesDo {|note, syn|
+					syn.set(\gate, 0);
+					notes[voice].removeAt(note);
+					inverse[voice].removeAt(syn);
+				};
+			}, "emplaitress/stop_voice");
             OSCFunc.new({ |msg, time, addr, recvPort|
                 var voice = msg[1].asInteger;
                 var note = msg[2].asInteger;

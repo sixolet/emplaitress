@@ -171,8 +171,17 @@ function add_plaits_player(i)
         end
     end
 
+    function player:release_all()
+        osc.send({ "localhost", 57120 }, "/emplaitress/stop_voice", { i - 1 })
+    end
     function player:inactive()
         if self.name ~= nil then
+            -- nb calls this when the last selector drops the voice. a note_off
+            -- that arrives after that is delivered to the newly selected voice,
+            -- so anything still held here would sound until the same pitch
+            -- happens to be released on this voice again. gate everything off;
+            -- the ADSR release still rings out.
+            self:release_all()
             params:hide(n("group", i))
             _menu.rebuild_params()
         end
